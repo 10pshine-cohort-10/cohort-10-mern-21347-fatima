@@ -12,7 +12,11 @@ const createToken = (userId: string): string => {
   return jwt.sign({ id: userId }, secret, { expiresIn: "7d" });
 };
 
-const isValidEmail = (email: string): boolean => /^\S+@\S+\.\S+$/.test(email);
+const MAX_EMAIL_LENGTH = 254;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
+
+const isValidEmail = (email: string): boolean =>
+  email.length <= MAX_EMAIL_LENGTH && EMAIL_REGEX.test(email);
 
 const isTooLongPassword = (password: string): boolean =>
   Buffer.byteLength(password, "utf8") > MAX_PASSWORD_BYTES;
