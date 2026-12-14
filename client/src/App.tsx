@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
+import NoteEditor from './pages/NoteEditor';
 
 function App(): ReactElement {
   return (
@@ -13,6 +14,8 @@ function App(): ReactElement {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/notes/new" element={<NoteEditor />} />
+        <Route path="/notes/:id" element={<NoteEditor />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
