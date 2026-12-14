@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactElement } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import Loader from '../components/Loader';
 import RichTextEditor from '../components/RichTextEditor';
 import { createNote, fetchNote, updateNote } from '../api/notesApi';
 import { getErrorMessage } from '../utils/getErrorMessage';
@@ -73,14 +74,16 @@ export default function NoteEditor(): ReactElement {
   };
 
   if (loading) {
-    return <p className="page-message">Loading note...</p>;
+    return <Loader label="Loading note..." />;
   }
 
   if (loadError) {
     return (
       <div className="page-message">
-        <p className="form-error">{loadError}</p>
-        <button type="button" onClick={() => navigate('/dashboard')}>
+        <p className="form-error" role="alert">
+          {loadError}
+        </p>
+        <button type="button" className="btn btn-primary" onClick={() => navigate('/dashboard')}>
           Back to dashboard
         </button>
       </div>
@@ -89,31 +92,45 @@ export default function NoteEditor(): ReactElement {
 
   return (
     <div className="editor-page">
-      <h2>{id ? 'Edit note' : 'New note'}</h2>
+      <div className="editor-header">
+        <button type="button" className="btn btn-secondary" onClick={() => navigate('/dashboard')}>
+          ← Back
+        </button>
+        <h1>{id ? 'Edit note' : 'New note'}</h1>
+      </div>
 
-      <form onSubmit={handleSave}>
-        {error && <p className="form-error">{error}</p>}
+      <form className="editor-card form" onSubmit={handleSave}>
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
 
-        <label htmlFor="title">Title</label>
-        <input
-          id="title"
-          type="text"
-          className="title-input"
-          value={title}
-          maxLength={MAX_TITLE_LENGTH}
-          onChange={(e) => setTitle(e.target.value)}
-        />
+        <div className="field">
+          <label htmlFor="title">Title</label>
+          <input
+            id="title"
+            type="text"
+            className="title-input"
+            placeholder="Give your note a title"
+            value={title}
+            maxLength={MAX_TITLE_LENGTH}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </div>
 
-        <label>Content</label>
-        <RichTextEditor initialContent={initialContent} onChange={setContent} />
+        <div className="field">
+          <span className="field-label">Content</span>
+          <RichTextEditor initialContent={initialContent} onChange={setContent} />
+        </div>
 
         <div className="editor-actions">
-          <button type="submit" disabled={saving}>
+          <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? 'Saving...' : 'Save'}
           </button>
           <button
             type="button"
-            className="secondary-btn"
+            className="btn btn-secondary"
             disabled={saving}
             onClick={() => navigate('/dashboard')}
           >
