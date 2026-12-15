@@ -1,9 +1,17 @@
 import api from './axios';
-import type { Note, NoteInput } from '../types/note';
+import type { Note, NoteInput, NotesPage, NotesQuery } from '../types/note';
 
-export const fetchNotes = async (): Promise<Note[]> => {
-  const res = await api.get<{ notes: Note[] }>('/notes');
-  return res.data.notes;
+export const fetchNotes = async (query: NotesQuery): Promise<NotesPage> => {
+  const res = await api.get<NotesPage>('/notes', {
+    params: {
+      search: query.search || undefined,
+      sort: query.sort,
+      range: query.range,
+      page: query.page,
+      limit: query.limit,
+    },
+  });
+  return res.data;
 };
 
 export const fetchNote = async (id: string): Promise<Note> => {
