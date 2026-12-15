@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
 import Note from '../models/Note';
+import { buildNoteFilter, getSortOrder, parseListQuery } from '../utils/notesQuery';
 
 const MAX_TITLE_LENGTH = 150;
 const MAX_CONTENT_LENGTH = 50000;
@@ -34,8 +35,38 @@ const parseNoteInput = (body: unknown): NoteInput | string => {
 
 export const getNotes = async (req: Request, res: Response): Promise<void> => {
   try {
-    const notes = await Note.find({ user: req.user?.id }).sort({ updatedAt: -1 });
-    res.json({ notes });
+    const userId = req.user?.id;
+    if (!userId) {
+      res.status(401).json({ message: 'Not authorized' });
+      return;
+    }
+
+    const options = parseListQuery(req.query);
+    if (typeof options === 'string') {
+      res.status(400).json({ message: options });
+      return;
+    }
+
+    const filter = buildNoteFilter(userId, options);
+
+    const [notes, total] = await Promise.all([
+      Note.find(filter)
+        .sort(getSortOrder(options.sort))
+        .collation({ locale: 'en' })
+        .skip((options.page - 1) * options.limit)
+        .limit(options.limit),
+      Note.countDocuments(filter),
+    ]);
+
+    res.json({
+      notes,
+      pagination: {
+        page: options.page,
+        limit: options.limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / options.limit)),
+      },
+    });
   } catch (error) {
     console.error('Get notes error:', error instanceof Error ? error.message : error);
     res.status(500).json({ message: 'Could not load notes' });
